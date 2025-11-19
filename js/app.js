@@ -7,6 +7,8 @@
 function App() {
     const [currentPortal, setCurrentPortal] = useState('landing');
     const [isMobile, setIsMobile] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [showLoginModal, setShowLoginModal] = useState(false);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -14,8 +16,31 @@ function App() {
         };
         checkMobile();
         window.addEventListener('resize', checkMobile);
+        
+        // Check if already authenticated
+        const authStatus = sessionStorage.getItem('gh_authenticated');
+        if (authStatus === 'true') {
+            setIsAuthenticated(true);
+        }
+        
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
+
+    const handleLogin = (code) => {
+        if (code === ACCESS_CODE) {
+            setIsAuthenticated(true);
+            sessionStorage.setItem('gh_authenticated', 'true');
+            setShowLoginModal(false);
+            return true;
+        }
+        return false;
+    };
+
+    const handleLogout = () => {
+        setIsAuthenticated(false);
+        sessionStorage.removeItem('gh_authenticated');
+        setCurrentPortal('landing');
+    };
 
     const portals = [
         { id: 'customer', name: 'Customer Portal', icon: 'user', color: 'bg-amber-500' },
@@ -26,8 +51,13 @@ function App() {
         { id: 'partner', name: 'Partner Portal', icon: 'handshake', color: 'bg-indigo-500' }
     ];
 
+    // Show login modal if not authenticated
+    if (!isAuthenticated) {
+        return <LoginModal onLogin={handleLogin} />;
+    }
+
     if (currentPortal === 'landing') {
-        return <LandingPage portals={portals} onSelectPortal={setCurrentPortal} />;
+        return <LandingPage portals={portals} onSelectPortal={setCurrentPortal} onLogout={handleLogout} />;
     }
 
     return (
@@ -63,6 +93,77 @@ function App() {
                 {currentPortal === 'staff' && <StaffPortal isMobile={isMobile} />}
                 {currentPortal === 'curator' && <CuratorPortal isMobile={isMobile} />}
                 {currentPortal === 'partner' && <PartnerPortal isMobile={isMobile} />}
+            </div>
+        </div>
+    );
+}
+
+// Login Modal Component
+function LoginModal({ onLogin }) {
+    const [code, setCode] = useState('');
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setError('');
+        
+        // Simulate slight delay for better UX
+        setTimeout(() => {
+            if (onLogin(code)) {
+                setCode('');
+            } else {
+                setError('Invalid access code. Please try again.');
+                setCode('');
+            }
+            setIsLoading(false);
+        }, 500);
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 w-full max-w-md">
+                <div className="text-center mb-6">
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">The Golden Hues</h1>
+                    <p className="text-lg text-gray-600">Sudhin Dasgupta Tribute Cafe</p>
+                    <div className="mt-4 h-1 w-20 bg-gradient-to-r from-amber-400 to-orange-400 mx-auto rounded-full"></div>
+                </div>
+                
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                        <label htmlFor="accessCode" className="block text-sm font-medium text-gray-700 mb-2">
+                            Access Code
+                        </label>
+                        <input
+                            id="accessCode"
+                            type="text"
+                            value={code}
+                            onChange={(e) => setCode(e.target.value.toUpperCase())}
+                            placeholder="Enter access code"
+                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-amber-500 transition-colors text-center text-lg font-semibold tracking-wider"
+                            required
+                            autoFocus
+                        />
+                        {error && (
+                            <p className="mt-2 text-sm text-red-600 text-center">{error}</p>
+                        )}
+                    </div>
+                    
+                    <button
+                        type="submit"
+                        disabled={isLoading || !code}
+                        className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-semibold text-lg hover:from-amber-600 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl"
+                    >
+                        {isLoading ? 'Verifying...' : 'Access Portal System'}
+                    </button>
+                </form>
+                
+                <div className="mt-6 pt-6 border-t border-gray-200">
+                    <p className="text-xs text-center text-gray-500">
+                        🔒 Secure access • Contact administrator for access code
+                    </p>
+                </div>
             </div>
         </div>
     );

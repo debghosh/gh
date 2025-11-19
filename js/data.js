@@ -17,3 +17,6 @@ const SAMPLE_DATA = {
         activeUsers: 38
     }
 };
+
+// Access Code Configuration
+const ACCESS_CODE = "GOLDEN2025"; // Change this code periodically
