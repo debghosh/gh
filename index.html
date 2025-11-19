@@ -416,4 +416,62 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 The Golden Hues. All rights reserved. | Jai Bangla. 
+                <p>&copy; 2025 The Golden Hues. All rights reserved. | Jai Bangla. Jai Sangeet.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hamburger Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        
+        hamburger.addEventListener('click', function() {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking a link (for smooth scrolling)
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const isClickInsideNav = navLinks.contains(event.target) || hamburger.contains(event.target);
+            if (!isClickInsideNav && navLinks.classList.contains('active')) {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+
+        // Get Started Button
+        document.getElementById('getStartedBtn').addEventListener('click', function() {
+            window.location.href = 'portals.html';
+        });
+
+        // Member Counter Animation
+        const memberCount = document.getElementById('memberCount');
+        let count = 0;
+        const target = 2847;
+        const duration = 2000;
+        const increment = target / (duration / 16);
+
+        function updateCount() {
+            count += increment;
+            if (count < target) {
+                memberCount.textContent = Math.floor(count).toLocaleString();
+                requestAnimationFrame(updateCount);
+            } else {
+                memberCount.textContent = target.toLocaleString();
+            }
+        }
+
+        // Start counter when page loads
+        window.addEventListener('load', updateCount);
+    </script>
+</body>
+</html>
