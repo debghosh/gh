@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Golden Hues - Where Heritage Meets Fresh Talent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700;900&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        .font-heading { font-family: 'Merriweather', serif; }
+        .font-display { font-family: 'Libre Baskerville', serif; }
+
+        .glass-premium {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #0d9488 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 10px 40px rgba(13, 148, 136, 0.4);
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+
+        #gooey-mesh { filter: blur(40px); }
+
+        /* Status Badges */
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-draft { background: #dbeafe; color: #1e3a8a; }
+        .status-approved { background: #d1fae5; color: #065f46; }
+        .status-sent { background: #e0e7ff; color: #3730a3; }
+        .status-accepted { background: #dcfce7; color: #166534; }
+        .status-signed { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, createContext, useContext } = React;
+
+        // ==================== DATA STRUCTURES ====================
+
+        const EXPERIENCE_LEVELS = {
+            EMERGING: { label: 'Emerging Talent', icon: '🌟', badge: 'bg-purple-500' },
+            RISING: { label: 'Rising Star', icon: '⭐', badge: 'bg-blue-500' },
+            ESTABLISHED: { label: 'Established', icon: '👑', badge: 'bg-amber-500' }
+        };
+
+        const INITIAL_ARTISTS = [
+            {
+                id: 'ART001', name: 'Ananya Chatterjee', category: 'Vocal Performance',
+                specialization: ['Rabindra Sangeet', 'Nazrul Geeti'], experience: 'EMERGING',
+                eventsPerformed: 12, rating: 4.8, reviewCount: 8, baseRate: 8000,
+                imageUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=600&fit=crop',
+                bio: 'Ananya began her classical training at age 7 under Pt. Ramesh Kumar. She specializes in Rabindra Sangeet and has performed at 12+ corporate events and cultural programs.',
+                story: 'Discovered at our 2024 open mic night in Kolkata.',
+                status: 'active',
+                suitableFor: ['corporate', 'wedding', 'cultural']
+            },
+            {
+                id: 'ART002', name: 'Rohan Das', category: 'Fusion & Contemporary',
+                specialization: ['Tabla Fusion', 'Electronic Percussion'], experience: 'EMERGING',
+                eventsPerformed: 15, rating: 4.9, reviewCount: 11, baseRate: 10000,
+                imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop',
+                bio: 'Rohan is a pioneer in tabla-EDM fusion. His viral performance at Kolkata Music Festival 2023 garnered 2M views.',
+                story: 'Found performing at Esplanade street festival.',
+                status: 'active',
+                suitableFor: ['birthday', 'corporate', 'private']
+            },
+            {
+                id: 'ART003', name: 'Sanjay Bandopadhyay', category: 'Vocal Performance',
+                specialization: ['Rabindra Sangeet', 'Ghazal', 'Modern Songs'], experience: 'ESTABLISHED',
+                eventsPerformed: 250, rating: 5.0, reviewCount: 180, baseRate: 25000,
+                imageUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=600&fit=crop',
+                bio: 'Sanjay is a 3-time state award winner with 15 years of professional experience. He has performed for Fortune 500 companies.',
+                story: 'Professional artist with established reputation.',
+                status: 'active',
+                suitableFor: ['corporate', 'wedding', 'cultural']
+            }
+        ];
+
+        // Mock Users Database (In production, this would be server-side)
+        const MOCK_USERS = {
+            // Customer accounts
+            'customer@example.com': { password: 'password123', role: 'customer', name: 'Rajesh Kumar', id: 'USR001' },
+            // Admin accounts
+            'admin@goldenhues.com': { password: 'admin123', role: 'admin', name: 'Admin User', id: 'ADM001' }
+        };
+
+        // ==================== AUTHENTICATION CONTEXT ====================
+
+        const AuthContext = createContext();
+
+        function AuthProvider({ children }) {
+            const [user, setUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                // Check for existing session
+                const savedUser = localStorage.getItem('goldenHuesUser');
+                if (savedUser) {
+                    setUser(JSON.parse(savedUser));
+                }
+                setLoading(false);
+            }, []);
+
+            const login = (email, password) => {
+                const mockUser = MOCK_USERS[email];
+                if (mockUser && mockUser.password === password) {
+                    const userData = { email, role: mockUser.role, name: mockUser.name, id: mockUser.id };
+                    setUser(userData);
+                    localStorage.setItem('goldenHuesUser', JSON.stringify(userData));
+                    return { success: true };
+                }
+                return { success: false, error: 'Invalid email or password' };
+            };
+
+            const signup = (name, email, password) => {
+                // In production, this would call your backend API
+                if (MOCK_USERS[email]) {
+                    return { success: false, error: 'Email already registered' };
+                }
+                // Simulate account creation
+                const userData = { email, role: 'customer', name, id: `USR${Date.now()}` };
+                MOCK_USERS[email] = { password, ...userData };
+                setUser(userData);
+                localStorage.setItem('goldenHuesUser', JSON.stringify(userData));
+                return { success: true };
+            };
+
+            const logout = () => {
+                setUser(null);
+                localStorage.removeItem('goldenHuesUser');
+            };
+
+            return (
+                <AuthContext.Provider value={{ user, login, signup, logout, loading }}>
+                    {children}
+                </AuthContext.Provider>
+            );
+        }
+
+        function useAuth() {
+            return useContext(AuthContext);
+        }
+
+        // ==================== MAIN APP ====================
+
+        function AppContent() {
+            const [currentView, setCurrentView] = useState('landing');
+            const [showAuthModal, setShowAuthModal] = useState(false);
+            const [authMode, setAuthMode] = useState('login');
+            const [artists, setArtists] = useState(INITIAL_ARTISTS);
+            const [quoteRequests, setQuoteRequests] = useState([]);
+
+            const { user } = useAuth();
+
+            const navigate = (view) => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setCurrentView(view);
+            };
+
+            const openAuth = (mode = 'login') => {
+                setAuthMode(mode);
+                setShowAuthModal(true);
+            };
+
+            useEffect(() => {
+                // Auto-navigate based on user role after login
+                if (user) {
+                    if (user.role === 'customer') {
+                        navigate('customer-dashboard');
+                    } else if (user.role === 'admin') {
+                        navigate('admin-dashboard');
+                    }
+                    setShowAuthModal(false);
+                }
+            }, [user]);
+
+            return (
+                <div className="min-h-screen">
+                    {/* Landing Page (Public) */}
+                    {currentView === 'landing' && !user && (
+                        <LandingPage artists={artists} onOpenAuth={openAuth} />
+                    )}
+
+                    {/* Customer Dashboard (Protected) */}
+                    {currentView === 'customer-dashboard' && user?.role === 'customer' && (
+                        <CustomerDashboard 
+                            onBack={() => navigate('landing')} 
+                            artists={artists}
+                            quoteRequests={quoteRequests}
+                            setQuoteRequests={setQuoteRequests}
+                        />
+                    )}
+
+                    {/* Admin Dashboard (Protected) */}
+                    {currentView === 'admin-dashboard' && user?.role === 'admin' && (
+                        <AdminDashboard
+                            onBack={() => navigate('landing')}
+                            artists={artists}
+                            setArtists={setArtists}
+                            quoteRequests={quoteRequests}
+                            setQuoteRequests={setQuoteRequests}
+                        />
+                    )}
+
+                    {/* Auth Modal */}
+                    {showAuthModal && (
+                        <AuthModal 
+                            mode={authMode} 
+                            setMode={setAuthMode}
+                            onClose={() => setShowAuthModal(false)} 
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function App() {
+            return (
+                <AuthProvider>
+                    <AppContent />
+                </AuthProvider>
+            );
+        }
+
+        // ==================== AUTH MODAL ====================
+
+        function AuthModal({ mode, setMode, onClose }) {
+            const { login, signup } = useAuth();
+            const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                if (mode === 'login') {
+                    const result = login(formData.email, formData.password);
+                    if (!result.success) {
+                        setError(result.error);
+                        setLoading(false);
+                    }
+                } else {
+                    if (!formData.name || !formData.email || !formData.password) {
+                        setError('All fields are required');
+                        setLoading(false);
+                        return;
+                    }
+                    const result = signup(formData.name, formData.email, formData.password);
+                    if (!result.success) {
+                        setError(result.error);
+                        setLoading(false);
+                    }
+                }
+            };
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay" onClick={onClose}>
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="text-3xl font-heading font-bold gradient-text">
+                                {mode === 'login' ? 'Welcome Back' : 'Create Account'}
+                            </h2>
+                            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {mode === 'signup' && (
+                                <div>
+                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                                    <input 
+                                        type="text"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Rajesh Kumar"
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                                <input 
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                    placeholder="rajesh@example.com"
+                                    required
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                                <input 
+                                    type="password"
+                                    value={formData.password}
+                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+
+                            {error && (
+                                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                                    {error}
+                                </div>
+                            )}
+
+                            {mode === 'login' && (
+                                <div className="text-right">
+                                    <button type="button" className="text-sm text-teal-600 hover:text-teal-700">
+                                        Forgot password?
+                                    </button>
+                                </div>
+                            )}
+
+                            <button 
+                                type="submit"
+                                disabled={loading}
+                                className="w-full bg-gradient-to-r from-teal-600 to-amber-600 text-white py-3 rounded-xl font-semibold text-lg hover:shadow-2xl transition disabled:opacity-50"
+                            >
+                                {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+                            </button>
+
+                            <div className="text-center pt-4">
+                                {mode === 'login' ? (
+                                    <p className="text-gray-600">
+                                        Don't have an account?{' '}
+                                        <button type="button" onClick={() => setMode('signup')} className="text-teal-600 font-semibold hover:text-teal-700">
+                                            Sign up
+                                        </button>
+                                    </p>
+                                ) : (
+                                    <p className="text-gray-600">
+                                        Already have an account?{' '}
+                                        <button type="button" onClick={() => setMode('login')} className="text-teal-600 font-semibold hover:text-teal-700">
+                                            Sign in
+                                        </button>
+                                    </p>
+                                )}
+                            </div>
+
+                            {mode === 'login' && (
+                                <div className="pt-4 border-t text-center">
+                                    <p className="text-xs text-gray-500 mb-3">Demo Accounts for Testing:</p>
+                                    <div className="text-xs space-y-1 text-gray-600">
+                                        <div>Customer: customer@example.com / password123</div>
+                                        <div>Admin: admin@goldenhues.com / admin123</div>
+                                    </div>
+                                </div>
+                            )}
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== LANDING PAGE (PUBLIC) ====================
+
+        function LandingPage({ artists, onOpenAuth }) {
+            return (
+                <div className="min-h-screen">
+                    {/* Hero Section */}
+                    <div className="relative overflow-hidden" style={{
+                        background: 'linear-gradient(135deg, #0f172a 0%, #134e4a 50%, #0f172a 100%)'
+                    }}>
+                        {/* Animated Mesh */}
+                        <div className="absolute inset-0 opacity-30 pointer-events-none" id="gooey-mesh">
+                            <div className="absolute float" style={{
+                                width: '600px', height: '600px',
+                                background: 'radial-gradient(circle, rgba(13, 148, 136, 0.6) 0%, transparent 70%)',
+                                top: '20%', left: '20%', borderRadius: '50%'
+                            }}></div>
+                            <div className="absolute float" style={{
+                                width: '500px', height: '500px',
+                                background: 'radial-gradient(circle, rgba(245, 158, 11, 0.6) 0%, transparent 70%)',
+                                top: '60%', left: '70%', borderRadius: '50%', animationDelay: '2s'
+                            }}></div>
+                        </div>
+
+                        <div className="relative z-10 w-full">
+                            {/* Navbar */}
+                            <nav className="container mx-auto px-6 py-6 fade-in-up">
+                                <div className="glass-dark max-w-6xl mx-auto rounded-2xl px-6 py-4">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-white font-bold text-xl">The Golden Hues</span>
+                                        <div className="flex gap-6 text-sm items-center">
+                                            <button onClick={() => document.getElementById('artists').scrollIntoView({behavior: 'smooth'})} className="text-white/70 hover:text-white transition">Our Artists</button>
+                                            <button onClick={() => document.getElementById('how-it-works').scrollIntoView({behavior: 'smooth'})} className="text-white/70 hover:text-white transition">How It Works</button>
+                                            <button onClick={() => onOpenAuth('login')} className="bg-white/20 hover:bg-white/30 text-white px-6 py-2 rounded-lg font-semibold transition">
+                                                My Events
+                                            </button>
+                                            <button onClick={() => onOpenAuth('login')} className="text-white/70 hover:text-white transition text-xs">
+                                                Admin Login
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </nav>
+
+                            {/* Hero Content */}
+                            <div className="container mx-auto px-6 pb-20">
+                                <div className="min-h-[70vh] flex items-center justify-center text-center">
+                                    <div className="max-w-5xl">
+                                        <div className="inline-block mb-8">
+                                            <div style={{
+                                                background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.3))',
+                                                backdropFilter: 'blur(10px)',
+                                                border: '1px solid rgba(255, 255, 255, 0.2)',
+                                                borderRadius: '24px',
+                                                padding: '8px 20px'
+                                            }}>
+                                                <span className="text-white text-sm font-semibold">✨ WHERE HERITAGE MEETS INNOVATION</span>
+                                            </div>
+                                        </div>
+
+                                        <h1 className="text-7xl md:text-9xl font-heading font-black mb-6 text-white" style={{ letterSpacing: '-0.02em', lineHeight: '1.1' }}>
+                                            The Golden<br />Hues
+                                        </h1>
+
+                                        <p className="text-xl md:text-2xl text-white/90 font-light mb-12 max-w-3xl mx-auto">
+                                            We discover and nurture authentic Bengali artists—
+                                            <span className="font-semibold text-amber-400"> away from reality show drama</span>
+                                        </p>
+
+                                        <div className="grid grid-cols-3 gap-6 mb-16 max-w-3xl mx-auto">
+                                            {[
+                                                { value: '50+', label: 'Artists Launched' },
+                                                { value: '500+', label: 'Events Organized' },
+                                                { value: '4.9★', label: 'Average Rating' }
+                                            ].map((stat, i) => (
+                                                <div key={i} className="glass-premium rounded-3xl p-8">
+                                                    <div className="text-5xl font-black text-white mb-2">{stat.value}</div>
+                                                    <div className="text-sm text-white/70 font-medium">{stat.label}</div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex gap-4 justify-center">
+                                            <button onClick={() => onOpenAuth('signup')} className="btn-gradient rounded-2xl px-8 py-4 font-semibold text-lg transition-all hover:scale-105">
+                                                Get Started →
+                                            </button>
+                                            <button onClick={() => document.getElementById('artists').scrollIntoView({behavior: 'smooth'})} className="bg-white/20 hover:bg-white/30 text-white backdrop-blur rounded-2xl px-8 py-4 font-semibold text-lg transition-all">
+                                                View Artists
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* How It Works */}
+                    <div id="how-it-works" className="bg-white py-20">
+                        <div className="container mx-auto px-6">
+                            <h2 className="text-5xl font-heading font-bold text-center mb-16 gradient-text">How It Works</h2>
+                            
+                            <div className="max-w-4xl mx-auto space-y-8">
+                                <ProcessStep number="1" title="Sign Up & Tell Us About Your Event" description="Create your account in seconds. Fill out our smart booking form with event details—type, date, venue, guest count." />
+                                <ProcessStep number="2" title="Get AI-Matched Artist Recommendations" description="Our system analyzes your requirements and recommends perfect artists based on experience, ratings, and availability." />
+                                <ProcessStep number="3" title="Receive Detailed Quote with Technical Riders" description="Within 24 hours, get a comprehensive quote including artist fees, equipment requirements, and technical specifications." />
+                                <ProcessStep number="4" title="Review, Negotiate & Accept" description="Review the quote, request changes if needed (negotiations tracked offline), then accept when satisfied." />
+                                <ProcessStep number="5" title="Sign Digital Contract & Confirm" description="Digitally sign the contract with your full name. Secure, legally-binding, and instant confirmation." />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Artists Showcase */}
+                    <div id="artists" className="bg-gray-50 py-20">
+                        <div className="container mx-auto px-6">
+                            <h2 className="text-5xl font-heading font-bold text-center mb-16 gradient-text">Meet Our Artists</h2>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                                {artists.filter(a => a.status === 'active').map((artist, i) => (
+                                    <div key={artist.id} className="bg-white rounded-3xl shadow-xl overflow-hidden card-hover">
+                                        <div className="flex flex-col md:flex-row">
+                                            <div className="md:w-1/2">
+                                                <img src={artist.imageUrl} alt={artist.name} className="w-full h-80 object-cover" />
+                                            </div>
+                                            <div className="md:w-1/2 p-8">
+                                                <span className={`inline-block px-3 py-1 rounded-full text-white text-xs font-bold ${EXPERIENCE_LEVELS[artist.experience].badge} mb-3`}>
+                                                    {EXPERIENCE_LEVELS[artist.experience].icon} {EXPERIENCE_LEVELS[artist.experience].label}
+                                                </span>
+                                                
+                                                <h3 className="text-2xl font-heading font-bold mb-2">{artist.name}</h3>
+                                                <p className="text-sm text-gray-600 mb-4">{artist.specialization.join(', ')}</p>
+                                                
+                                                <div className="mb-4 p-3 bg-purple-50 rounded-lg">
+                                                    <p className="text-xs text-purple-700 italic">"{artist.story}"</p>
+                                                </div>
+
+                                                <p className="text-sm text-gray-700 mb-4">{artist.bio}</p>
+
+                                                <div className="flex items-center gap-4 text-sm mb-4">
+                                                    <span className="text-amber-500 font-semibold">★ {artist.rating}</span>
+                                                    <span className="text-gray-500">{artist.eventsPerformed}+ events</span>
+                                                </div>
+
+                                                <div className="pt-4 border-t">
+                                                    <div className="flex items-center justify-between">
+                                                        <div>
+                                                            <div className="font-bold text-teal-600 text-xl">₹{artist.baseRate.toLocaleString()}</div>
+                                                            <div className="text-xs text-gray-500">per performance</div>
+                                                        </div>
+                                                        <button onClick={() => onOpenAuth('signup')} className="bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-teal-700">
+                                                            Book Now
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* CTA Section */}
+                    <div className="bg-gradient-to-r from-purple-600 to-pink-600 py-20">
+                        <div className="container mx-auto px-6 text-center text-white">
+                            <h2 className="text-5xl font-heading font-bold mb-6">Ready to Create Magic?</h2>
+                            <p className="text-xl mb-8 max-w-2xl mx-auto">
+                                Join hundreds of satisfied clients who've discovered authentic Bengali talent through our platform.
+                            </p>
+                            <button onClick={() => onOpenAuth('signup')} className="bg-white text-purple-600 px-8 py-4 rounded-xl font-semibold text-lg hover:scale-105 transition-transform">
+                                Create Your Account →
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="bg-gray-900 text-white py-12">
+                        <div className="container mx-auto px-6 text-center">
+                            <div className="text-2xl font-heading font-bold mb-4">The Golden Hues</div>
+                            <div className="flex justify-center gap-8 text-sm text-gray-400">
+                                <button onClick={() => onOpenAuth('login')}>My Events</button>
+                                <button onClick={() => onOpenAuth('login')}>Admin Login</button>
+                                <span>© 2025 The Golden Hues</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ProcessStep({ number, title, description }) {
+            return (
+                <div className="flex gap-6 items-start">
+                    <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-r from-teal-600 to-amber-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
+                        {number}
+                    </div>
+                    <div>
+                        <h3 className="text-2xl font-heading font-bold mb-2">{title}</h3>
+                        <p className="text-gray-600 text-lg">{description}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== CUSTOMER DASHBOARD (PROTECTED) ====================
+
+        function CustomerDashboard({ onBack, artists, quoteRequests, setQuoteRequests }) {
+            const { user, logout } = useAuth();
+            const [activeTab, setActiveTab] = useState('dashboard');
+
+            const switchTab = (tab) => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setActiveTab(tab);
+            };
+
+            const handleLogout = () => {
+                logout();
+                onBack();
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    {/* Header */}
+                    <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+                        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+                            <h1 className="text-2xl font-heading font-bold gradient-text">The Golden Hues</h1>
+                            <div className="flex items-center gap-6">
+                                <span className="text-sm text-gray-600">Welcome, <span className="font-semibold">{user.name}</span></span>
+                                <button onClick={handleLogout} className="text-sm text-gray-600 hover:text-gray-900">Logout</button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Navigation Tabs */}
+                    <div className="bg-white border-b border-gray-200">
+                        <div className="container mx-auto px-6">
+                            <nav className="flex gap-8">
+                                <button onClick={() => switchTab('dashboard')} className={`py-4 font-semibold ${activeTab === 'dashboard' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-600 hover:text-gray-900'}`}>
+                                    Dashboard
+                                </button>
+                                <button onClick={() => switchTab('requests')} className={`py-4 font-semibold ${activeTab === 'requests' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-600 hover:text-gray-900'}`}>
+                                    My Requests {quoteRequests.length > 0 && <span className="ml-1 bg-teal-600 text-white text-xs px-2 py-0.5 rounded-full">{quoteRequests.length}</span>}
+                                </button>
+                                <button onClick={() => switchTab('new-booking')} className={`py-4 font-semibold ${activeTab === 'new-booking' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-600 hover:text-gray-900'}`}>
+                                    New Booking
+                                </button>
+                                <button onClick={() => switchTab('profile')} className={`py-4 font-semibold ${activeTab === 'profile' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-600 hover:text-gray-900'}`}>
+                                    Profile
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+
+                    {/* Content */}
+                    <main>
+                        {activeTab === 'dashboard' && <CustomerDashboardHome quoteRequests={quoteRequests} onNewBooking={() => switchTab('new-booking')} />}
+                        {activeTab === 'requests' && <CustomerRequests requests={quoteRequests} setRequests={setQuoteRequests} />}
+                        {activeTab === 'new-booking' && <NewBookingWizard artists={artists} quoteRequests={quoteRequests} setQuoteRequests={setQuoteRequests} onComplete={() => switchTab('requests')} />}
+                        {activeTab === 'profile' && <CustomerProfile user={user} />}
+                    </main>
+                </div>
+            );
+        }
+
+        function CustomerDashboardHome({ quoteRequests, onNewBooking }) {
+            const pendingCount = quoteRequests.filter(r => r.status === 'pending').length;
+            const acceptedCount = quoteRequests.filter(r => r.status === 'accepted' || r.status === 'signed').length;
+
+            return (
+                <div className="container mx-auto px-6 py-12">
+                    <h1 className="text-4xl font-heading font-bold mb-8 gradient-text">Dashboard</h1>
+
+                    <div className="grid grid-cols-3 gap-6 mb-12">
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Total Requests</div>
+                            <div className="text-4xl font-bold">{quoteRequests.length}</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Pending Review</div>
+                            <div className="text-4xl font-bold text-amber-600">{pendingCount}</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Confirmed Bookings</div>
+                            <div className="text-4xl font-bold text-green-600">{acceptedCount}</div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-8 shadow-lg">
+                        <h3 className="text-2xl font-heading font-bold mb-6">Quick Actions</h3>
+                        <div className="grid grid-cols-2 gap-6">
+                            <button onClick={onNewBooking} className="p-8 border-2 border-teal-500 rounded-xl hover:bg-teal-50 transition text-left">
+                                <div className="text-5xl mb-4">➕</div>
+                                <div className="text-xl font-semibold">Create New Booking Request</div>
+                                <div className="text-sm text-gray-600 mt-2">Start booking your next event</div>
+                            </button>
+                            <div className="p-8 border-2 border-gray-200 rounded-xl">
+                                <div className="text-5xl mb-4">💬</div>
+                                <div className="text-xl font-semibold">Need Help?</div>
+                                <div className="text-sm text-gray-600 mt-2">Contact our support team</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function CustomerRequests({ requests, setRequests }) {
+            const [selectedRequest, setSelectedRequest] = useState(null);
+            const [showNegotiateModal, setShowNegotiateModal] = useState(false);
+            const [counterOffer, setCounterOffer] = useState('');
+            const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+            const getStatusInfo = (status) => {
+                const map = {
+                    pending: { label: 'Pending Review', color: 'bg-yellow-100 text-yellow-800', icon: '⏳' },
+                    draft: { label: 'Quote Being Prepared', color: 'bg-blue-100 text-blue-800', icon: '✍️' },
+                    sent: { label: 'Quote Sent - Awaiting Response', color: 'bg-indigo-100 text-indigo-800', icon: '📧' },
+                    negotiating: { label: 'In Negotiation', color: 'bg-orange-100 text-orange-800', icon: '💬' },
+                    accepted: { label: 'Quote Accepted - Awaiting Payment', color: 'bg-green-100 text-green-800', icon: '✅' },
+                    advance_paid: { label: 'Advance Paid - Contract Active', color: 'bg-emerald-100 text-emerald-800', icon: '💰' },
+                    completed: { label: 'Event Completed', color: 'bg-gray-100 text-gray-800', icon: '🎉' }
+                };
+                return map[status] || map.pending;
+            };
+
+            const handleAcceptQuote = (request) => {
+                if (confirm('Accept this quote? This will generate a contract for payment.')) {
+                    setRequests(requests.map(r => {
+                        if (r.id === request.id) {
+                            return {
+                                ...r,
+                                status: 'accepted',
+                                acceptedAt: new Date().toISOString(),
+                                timeline: [...r.timeline, {
+                                    status: 'accepted',
+                                    timestamp: new Date().toISOString(),
+                                    note: 'Quote accepted by customer',
+                                    actor: 'customer'
+                                }],
+                                contract: {
+                                    id: `CON${Date.now()}`,
+                                    generatedFrom: r.quote,
+                                    quoteVersion: r.quoteVersion || 1,
+                                    status: 'awaiting_payment',
+                                    advancePercentage: 10,
+                                    advanceAmount: r.quote.total * 0.10,
+                                    generatedAt: new Date().toISOString()
+                                }
+                            };
+                        }
+                        return r;
+                    }));
+                    alert('✅ Quote accepted! Please proceed to payment.');
+                }
+            };
+
+            const handleRejectQuote = (request) => {
+                setSelectedRequest(request);
+                setShowNegotiateModal(true);
+            };
+
+            const submitCounterOffer = () => {
+                if (!counterOffer.trim()) {
+                    alert('Please provide your feedback or counter-offer');
+                    return;
+                }
+
+                setRequests(requests.map(r => {
+                    if (r.id === selectedRequest.id) {
+                        return {
+                            ...r,
+                            status: 'negotiating',
+                            timeline: [...r.timeline, {
+                                status: 'negotiating',
+                                timestamp: new Date().toISOString(),
+                                note: counterOffer,
+                                actor: 'customer'
+                            }]
+                        };
+                    }
+                    return r;
+                }));
+
+                alert('✅ Counter-offer sent to admin. You will be notified when they respond.');
+                setShowNegotiateModal(false);
+                setCounterOffer('');
+                setSelectedRequest(null);
+            };
+
+            const handleMakePayment = (request) => {
+                setSelectedRequest(request);
+                setShowPaymentModal(true);
+            };
+
+            const processPayment = (method) => {
+                // Simulate payment processing
+                setRequests(requests.map(r => {
+                    if (r.id === selectedRequest.id) {
+                        return {
+                            ...r,
+                            status: 'advance_paid',
+                            contract: {
+                                ...r.contract,
+                                status: 'active',
+                                advancePaidAt: new Date().toISOString(),
+                                paymentMethod: method,
+                                paymentId: `PAY${Date.now()}`
+                            },
+                            timeline: [...r.timeline, {
+                                status: 'advance_paid',
+                                timestamp: new Date().toISOString(),
+                                note: `Advance payment of ₹${r.contract.advanceAmount.toLocaleString()} received via ${method}`,
+                                actor: 'customer'
+                            }]
+                        };
+                    }
+                    return r;
+                }));
+
+                alert(`✅ Payment successful! Contract is now active. Contract ID: ${selectedRequest.contract.id}`);
+                setShowPaymentModal(false);
+                setSelectedRequest(null);
+            };
+
+            return (
+                <div className="container mx-auto px-6 py-12">
+                    <h1 className="text-4xl font-heading font-bold mb-8 gradient-text">My Quote Requests</h1>
+
+                    {requests.length === 0 ? (
+                        <div className="bg-white rounded-2xl p-16 shadow-lg text-center">
+                            <div className="text-6xl mb-4">📋</div>
+                            <h3 className="text-2xl font-bold mb-2">No Requests Yet</h3>
+                            <p className="text-gray-600">Create your first booking request to get started</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-6">
+                            {requests.map(request => {
+                                const statusInfo = getStatusInfo(request.status);
+                                return (
+                                    <div key={request.id} className="bg-white rounded-2xl p-6 shadow-lg">
+                                        <div className="flex items-start justify-between mb-4">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    <h3 className="text-2xl font-heading font-bold">{request.eventType}</h3>
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${statusInfo.color}`}>
+                                                        {statusInfo.icon} {statusInfo.label}
+                                                    </span>
+                                                </div>
+                                                <div className="text-sm text-gray-600 mb-3">
+                                                    📅 {request.date} at {request.time} • 👥 {request.guests} guests • 📍 {request.venue}
+                                                </div>
+                                                <div className="text-xs text-gray-500">
+                                                    Request ID: {request.id} • Submitted: {new Date(request.submittedAt).toLocaleString()}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Quote Details - Only show if quote exists */}
+                                        {request.quote && (
+                                            <div className="mt-6 p-6 bg-gradient-to-r from-teal-50 to-amber-50 rounded-xl">
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <h4 className="font-bold text-lg">Quote Details {request.quoteVersion && `(Version ${request.quoteVersion})`}</h4>
+                                                    <div className="text-3xl font-black text-teal-600">₹{request.quote.total.toLocaleString()}</div>
+                                                </div>
+
+                                                <div className="grid grid-cols-2 gap-6 mb-4">
+                                                    <div>
+                                                        <h5 className="font-semibold text-sm mb-2">Cost Breakdown:</h5>
+                                                        <div className="space-y-1 text-sm">
+                                                            <div className="flex justify-between">
+                                                                <span>Artist Fees:</span>
+                                                                <span className="font-semibold">₹{request.quote.artistFees.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="flex justify-between">
+                                                                <span>Equipment & Setup:</span>
+                                                                <span className="font-semibold">₹{request.quote.equipment.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="flex justify-between">
+                                                                <span>Transport:</span>
+                                                                <span className="font-semibold">₹{request.quote.transport.toLocaleString()}</span>
+                                                            </div>
+                                                            {request.quote.other > 0 && (
+                                                                <div className="flex justify-between">
+                                                                    <span>Other:</span>
+                                                                    <span className="font-semibold">₹{request.quote.other.toLocaleString()}</span>
+                                                                </div>
+                                                            )}
+                                                            <div className="flex justify-between border-t pt-1 mt-1">
+                                                                <span>Subtotal:</span>
+                                                                <span className="font-semibold">₹{request.quote.subtotal.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="flex justify-between text-xs text-gray-600">
+                                                                <span>Platform Fee (10%):</span>
+                                                                <span>₹{request.quote.platformFee.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="flex justify-between text-xs text-gray-600">
+                                                                <span>GST (18%):</span>
+                                                                <span>₹{request.quote.gst.toLocaleString()}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <h5 className="font-semibold text-sm mb-2">Technical Riders:</h5>
+                                                        <div className="text-xs bg-white p-3 rounded-lg max-h-40 overflow-y-auto">
+                                                            <pre className="whitespace-pre-wrap font-sans">{request.quote.technicalRiders}</pre>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Actions based on status */}
+                                                {request.status === 'sent' && (
+                                                    <div className="flex gap-3 mt-4">
+                                                        <button onClick={() => handleAcceptQuote(request)}
+                                                            className="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+                                                            ✅ Accept Quote
+                                                        </button>
+                                                        <button onClick={() => handleRejectQuote(request)}
+                                                            className="flex-1 bg-orange-600 text-white py-3 rounded-xl font-semibold hover:bg-orange-700 transition">
+                                                            💬 Request Changes
+                                                        </button>
+                                                    </div>
+                                                )}
+
+                                                {request.status === 'negotiating' && (
+                                                    <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                                                        <div className="font-semibold text-orange-800 mb-2">⏳ Negotiation in Progress</div>
+                                                        <div className="text-sm text-orange-700">Admin is reviewing your counter-offer. You'll be notified when a revised quote is sent.</div>
+                                                    </div>
+                                                )}
+
+                                                {request.status === 'accepted' && request.contract && (
+                                                    <div className="mt-4">
+                                                        <div className="p-4 bg-green-50 border border-green-200 rounded-lg mb-4">
+                                                            <div className="font-semibold text-green-800 mb-2">✅ Quote Accepted</div>
+                                                            <div className="text-sm text-green-700 mb-3">
+                                                                Contract generated: <span className="font-mono font-bold">{request.contract.id}</span>
+                                                            </div>
+                                                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                                                <div>
+                                                                    <span className="font-semibold">Advance Payment ({request.contract.advancePercentage}%):</span>
+                                                                    <div className="text-2xl font-bold text-green-600 mt-1">₹{request.contract.advanceAmount.toLocaleString()}</div>
+                                                                </div>
+                                                                <div>
+                                                                    <span className="font-semibold">Remaining Balance:</span>
+                                                                    <div className="text-xl font-bold text-gray-700 mt-1">₹{(request.quote.total - request.contract.advanceAmount).toLocaleString()}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <button onClick={() => handleMakePayment(request)}
+                                                            className="w-full bg-gradient-to-r from-green-600 to-teal-600 text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition">
+                                                            💳 Pay Advance & Activate Contract
+                                                        </button>
+                                                    </div>
+                                                )}
+
+                                                {request.status === 'advance_paid' && request.contract && (
+                                                    <div className="mt-4 p-6 bg-emerald-50 border-2 border-emerald-300 rounded-xl">
+                                                        <div className="flex items-start justify-between mb-4">
+                                                            <div>
+                                                                <div className="font-bold text-emerald-800 text-lg mb-2">🎉 Contract Active</div>
+                                                                <div className="text-sm text-emerald-700">
+                                                                    Contract ID: <span className="font-mono font-bold">{request.contract.id}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <div className="text-xs text-emerald-600">Advance Paid</div>
+                                                                <div className="text-2xl font-bold text-emerald-600">₹{request.contract.advanceAmount.toLocaleString()}</div>
+                                                            </div>
+                                                        </div>
+                                                        <div className="grid grid-cols-3 gap-4 text-sm">
+                                                            <div>
+                                                                <div className="text-emerald-600 font-semibold">Payment ID:</div>
+                                                                <div className="font-mono text-xs">{request.contract.paymentId}</div>
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-emerald-600 font-semibold">Paid On:</div>
+                                                                <div className="text-xs">{new Date(request.contract.advancePaidAt).toLocaleDateString()}</div>
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-emerald-600 font-semibold">Balance Due:</div>
+                                                                <div className="font-bold">₹{(request.quote.total - request.contract.advanceAmount).toLocaleString()}</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {/* Timeline */}
+                                        {request.timeline && request.timeline.length > 0 && (
+                                            <div className="mt-6 pt-6 border-t">
+                                                <button 
+                                                    onClick={() => setSelectedRequest(selectedRequest === request.id ? null : request.id)}
+                                                    className="text-sm font-semibold text-teal-600 hover:text-teal-700 mb-4"
+                                                >
+                                                    {selectedRequest === request.id ? '▼' : '▶'} View Timeline ({request.timeline.length} events)
+                                                </button>
+
+                                                {selectedRequest === request.id && (
+                                                    <div className="space-y-3">
+                                                        {request.timeline.map((event, i) => (
+                                                            <div key={i} className="flex items-start gap-3 text-sm">
+                                                                <div className="w-2 h-2 rounded-full bg-teal-600 mt-2"></div>
+                                                                <div className="flex-1">
+                                                                    <div className="font-semibold">{event.note}</div>
+                                                                    <div className="text-xs text-gray-500">
+                                                                        {new Date(event.timestamp).toLocaleString()} {event.actor && `• by ${event.actor}`}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {/* Negotiate/Counter-offer Modal */}
+                    {showNegotiateModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay" onClick={() => setShowNegotiateModal(false)}>
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8" onClick={(e) => e.stopPropagation()}>
+                                <h3 className="text-2xl font-heading font-bold mb-4">Request Changes to Quote</h3>
+                                <p className="text-gray-600 mb-6">Describe what you'd like changed or provide a counter-offer. The admin will review and send a revised quote.</p>
+                                
+                                <textarea 
+                                    value={counterOffer}
+                                    onChange={(e) => setCounterOffer(e.target.value)}
+                                    rows={6}
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none mb-6"
+                                    placeholder="Example: The equipment cost seems high. Can we discuss alternatives? Also, can we reduce the artist fee to ₹40,000?"
+                                />
+
+                                <div className="flex gap-4">
+                                    <button onClick={() => setShowNegotiateModal(false)}
+                                        className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-200">
+                                        Cancel
+                                    </button>
+                                    <button onClick={submitCounterOffer}
+                                        className="flex-1 bg-orange-600 text-white py-3 rounded-xl font-semibold hover:bg-orange-700">
+                                        Send Counter-Offer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Payment Modal */}
+                    {showPaymentModal && selectedRequest && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay" onClick={() => setShowPaymentModal(false)}>
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-8" onClick={(e) => e.stopPropagation()}>
+                                <h3 className="text-2xl font-heading font-bold mb-4">Make Advance Payment</h3>
+                                
+                                <div className="p-6 bg-gray-50 rounded-xl mb-6">
+                                    <div className="text-sm text-gray-600 mb-2">Advance Payment ({selectedRequest.contract.advancePercentage}%)</div>
+                                    <div className="text-4xl font-black text-teal-600 mb-4">₹{selectedRequest.contract.advanceAmount.toLocaleString()}</div>
+                                    <div className="text-xs text-gray-500">
+                                        Remaining balance of ₹{(selectedRequest.quote.total - selectedRequest.contract.advanceAmount).toLocaleString()} due before event
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3 mb-6">
+                                    <div className="text-sm font-semibold mb-2">Select Payment Method:</div>
+                                    <button onClick={() => processPayment('UPI')}
+                                        className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-teal-500 hover:bg-teal-50 transition text-left">
+                                        <div className="font-semibold">💳 UPI / PhonePe / Google Pay</div>
+                                        <div className="text-xs text-gray-500">Instant payment via UPI</div>
+                                    </button>
+                                    <button onClick={() => processPayment('Card')}
+                                        className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-teal-500 hover:bg-teal-50 transition text-left">
+                                        <div className="font-semibold">💳 Credit / Debit Card</div>
+                                        <div className="text-xs text-gray-500">Visa, Mastercard, Rupay</div>
+                                    </button>
+                                    <button onClick={() => processPayment('Net Banking')}
+                                        className="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-teal-500 hover:bg-teal-50 transition text-left">
+                                        <div className="font-semibold">🏦 Net Banking</div>
+                                        <div className="text-xs text-gray-500">All major banks supported</div>
+                                    </button>
+                                </div>
+
+                                <button onClick={() => setShowPaymentModal(false)}
+                                    className="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-200">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function NewBookingWizard({ artists, quoteRequests, setQuoteRequests, onComplete }) {
+            const { user } = useAuth();
+            const [step, setStep] = useState(1);
+            const [formData, setFormData] = useState({
+                eventType: '', date: '', time: '', duration: 3, guests: '', venue: '', budget: '',
+                selectedArtists: [], programDetails: '', contactName: user.name, contactEmail: user.email, contactPhone: ''
+            });
+            const [recommendations, setRecommendations] = useState([]);
+
+            // AI Artist Matching Algorithm
+            const matchArtistsToEvent = () => {
+                const { eventType, guests, budget, duration } = formData;
+                
+                let scored = artists.filter(a => a.status === 'active').map(artist => {
+                    let score = 0;
+                    let reasons = [];
+
+                    // Event type match
+                    if (artist.suitableFor && artist.suitableFor.includes(eventType?.toLowerCase())) {
+                        score += 30;
+                        reasons.push('Perfect match for your event type');
+                    }
+
+                    // Crowd size
+                    if (guests > 150 && artist.experience !== 'EMERGING') {
+                        score += 15;
+                        reasons.push('Experienced with large crowds');
+                    } else if (guests <= 150) {
+                        score += 10;
+                    }
+
+                    // Budget fit
+                    const estimatedCost = artist.baseRate * (duration || 1);
+                    if (budget) {
+                        const budgetNum = parseInt(budget.replace(/\D/g, ''));
+                        if (estimatedCost <= budgetNum * 0.4) {
+                            score += 20;
+                            reasons.push('Fits within budget');
+                        }
+                    }
+
+                    // Rating
+                    if (artist.rating >= 4.8) {
+                        score += 15;
+                        reasons.push('Highly rated');
+                    }
+
+                    // Availability
+                    if (artist.availability === 'high') {
+                        score += 10;
+                        reasons.push('High availability');
+                    }
+
+                    // Emerging talent bonus
+                    if (artist.experience === 'EMERGING') {
+                        score += 10;
+                        reasons.push('Support emerging talent - 30% more affordable');
+                    }
+
+                    return { ...artist, matchScore: score, matchReasons: reasons };
+                });
+
+                return scored.sort((a, b) => b.matchScore - a.matchScore).slice(0, 6);
+            };
+
+            useEffect(() => {
+                if (step === 2 && formData.eventType && formData.guests) {
+                    const recs = matchArtistsToEvent();
+                    setRecommendations(recs);
+                }
+            }, [step, formData.eventType, formData.guests, formData.budget, formData.duration]);
+
+            const goToStep = (newStep) => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setStep(newStep);
+            };
+
+            const toggleArtist = (artistId) => {
+                const selected = formData.selectedArtists.includes(artistId)
+                    ? formData.selectedArtists.filter(id => id !== artistId)
+                    : [...formData.selectedArtists, artistId];
+                setFormData({ ...formData, selectedArtists: selected });
+            };
+
+            const handleSubmit = () => {
+                const newRequest = {
+                    id: `REQ${Date.now()}`,
+                    userId: user.id,
+                    ...formData,
+                    status: 'pending',
+                    submittedAt: new Date().toISOString(),
+                    timeline: [{ status: 'submitted', timestamp: new Date().toISOString(), note: 'Request submitted by customer' }]
+                };
+
+                setQuoteRequests([...quoteRequests, newRequest]);
+                alert('🎉 Request submitted successfully! We\'ll prepare your quote within 24 hours.');
+                onComplete();
+            };
+
+            const totalEstimate = formData.selectedArtists.length > 0 
+                ? formData.selectedArtists.reduce((sum, id) => {
+                    const artist = artists.find(a => a.id === id);
+                    return sum + (artist ? artist.baseRate * formData.duration : 0);
+                }, 0)
+                : 0;
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-teal-50 via-amber-50 to-orange-50 py-12">
+                    <div className="container mx-auto px-6 max-w-4xl">
+                        <h1 className="text-4xl font-heading font-bold mb-8 gradient-text">New Booking Request</h1>
+
+                        {/* Progress Bar */}
+                        <div className="mb-12">
+                            <div className="flex items-center justify-between mb-4">
+                                {[1, 2, 3, 4].map(num => (
+                                    <div key={num} className="flex items-center">
+                                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold transition-all ${
+                                            step >= num ? 'bg-gradient-to-r from-teal-600 to-amber-600 text-white' : 'bg-gray-200 text-gray-500'
+                                        }`}>
+                                            {num}
+                                        </div>
+                                        {num < 4 && <div className={`w-24 h-1 mx-2 transition-all ${step > num ? 'bg-gradient-to-r from-teal-600 to-amber-600' : 'bg-gray-200'}`} />}
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className={step >= 1 ? 'text-teal-600 font-medium' : 'text-gray-500'}>Event Details</span>
+                                <span className={step >= 2 ? 'text-teal-600 font-medium' : 'text-gray-500'}>Select Artists</span>
+                                <span className={step >= 3 ? 'text-teal-600 font-medium' : 'text-gray-500'}>Requirements</span>
+                                <span className={step >= 4 ? 'text-teal-600 font-medium' : 'text-gray-500'}>Review & Submit</span>
+                            </div>
+                        </div>
+
+                        {/* Step 1: Event Details */}
+                        {step === 1 && (
+                            <div className="bg-white rounded-2xl p-8 shadow-xl fade-in-up">
+                                <h2 className="text-3xl font-heading font-bold mb-6 gradient-text">Tell Us About Your Event</h2>
+                                
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-3">Event Type *</label>
+                                        <div className="grid grid-cols-3 gap-3">
+                                            {['Corporate Event', 'Wedding', 'Birthday', 'Cultural', 'Anniversary', 'Private'].map(type => (
+                                                <button key={type} onClick={() => setFormData({ ...formData, eventType: type })}
+                                                    className={`p-4 rounded-xl border-2 transition ${
+                                                        formData.eventType === type ? 'border-teal-500 bg-teal-50 shadow-lg' : 'border-gray-200 hover:border-teal-300'
+                                                    }`}>
+                                                    <div className="font-semibold text-sm">{type}</div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Event Date *</label>
+                                            <input type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                                                min={new Date().toISOString().split('T')[0]}
+                                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Event Time *</label>
+                                            <input type="time" value={formData.time} onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Expected Guests *</label>
+                                            <input type="number" value={formData.guests} onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
+                                                placeholder="150" className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Duration (hours) *</label>
+                                            <input type="number" value={formData.duration} onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                                                min="1" max="12" className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Venue *</label>
+                                        <input type="text" value={formData.venue} onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+                                            placeholder="Hotel Grand, Kolkata" className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Approximate Budget (Optional)</label>
+                                        <select value={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none">
+                                            <option value="">Prefer not to say</option>
+                                            <option value="50000">Under ₹50,000</option>
+                                            <option value="100000">₹50,000 - ₹1,00,000</option>
+                                            <option value="200000">₹1,00,000 - ₹2,00,000</option>
+                                            <option value="300000">Above ₹2,00,000</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <button onClick={() => goToStep(2)} disabled={!formData.eventType || !formData.date || !formData.guests || !formData.venue}
+                                    className="mt-8 w-full bg-gradient-to-r from-teal-600 to-amber-600 text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition disabled:opacity-50">
+                                    Next: Select Artists →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Step 2: Artist Selection */}
+                        {step === 2 && (
+                            <div className="bg-white rounded-2xl p-8 shadow-xl fade-in-up">
+                                <h2 className="text-3xl font-heading font-bold mb-2 gradient-text">AI-Matched Artists</h2>
+                                <p className="text-gray-600 mb-6">Select artists or skip to let us recommend in the quote</p>
+
+                                <div className="grid grid-cols-2 gap-6 mb-6">
+                                    {recommendations.map((artist) => (
+                                        <div key={artist.id} onClick={() => toggleArtist(artist.id)}
+                                            className={`cursor-pointer p-6 rounded-xl border-2 transition ${
+                                                formData.selectedArtists.includes(artist.id) ? 'border-teal-500 bg-teal-50 shadow-lg' : 'border-gray-200 hover:border-teal-300'
+                                            }`}>
+                                            <div className="flex items-start gap-4 mb-4">
+                                                <img src={artist.imageUrl} className="w-16 h-16 rounded-full object-cover" />
+                                                <div className="flex-1">
+                                                    <div className="font-bold text-lg">{artist.name}</div>
+                                                    <div className="text-sm text-gray-600">{artist.category}</div>
+                                                    <div className="text-xs text-teal-600 mt-1">{artist.specialization.join(', ')}</div>
+                                                </div>
+                                                {formData.selectedArtists.includes(artist.id) && <span className="text-teal-600 text-2xl">✓</span>}
+                                            </div>
+
+                                            <div className="mb-3 p-3 bg-purple-50 rounded-lg">
+                                                <div className="text-xs font-semibold text-purple-900 mb-1">Match Score: {artist.matchScore}%</div>
+                                                {artist.matchReasons.slice(0, 2).map((reason, i) => (
+                                                    <div key={i} className="text-xs text-purple-700">• {reason}</div>
+                                                ))}
+                                            </div>
+
+                                            <div className="flex items-center justify-between text-sm">
+                                                <span className="text-amber-500 font-semibold">★ {artist.rating}</span>
+                                                <span className="text-gray-600">{artist.eventsPerformed} events</span>
+                                                <span className="font-bold text-teal-600">₹{artist.baseRate.toLocaleString()}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {formData.selectedArtists.length > 0 && (
+                                    <div className="p-4 bg-teal-50 rounded-xl mb-6">
+                                        <div className="font-semibold mb-1">Estimated Total (Artists Only):</div>
+                                        <div className="text-2xl font-bold text-teal-600">₹{totalEstimate.toLocaleString()}</div>
+                                        <div className="text-xs text-gray-600 mt-1">Final quote will include equipment, setup, and other costs</div>
+                                    </div>
+                                )}
+
+                                <div className="flex gap-4">
+                                    <button onClick={() => goToStep(1)} className="flex-1 bg-gray-100 text-gray-700 py-4 rounded-xl font-semibold hover:bg-gray-200">
+                                        ← Back
+                                    </button>
+                                    <button onClick={() => goToStep(3)} className="flex-1 bg-gradient-to-r from-teal-600 to-amber-600 text-white py-4 rounded-xl font-semibold hover:shadow-2xl">
+                                        Continue →
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 3: Program Requirements */}
+                        {step === 3 && (
+                            <div className="bg-white rounded-2xl p-8 shadow-xl fade-in-up">
+                                <h2 className="text-3xl font-heading font-bold mb-6 gradient-text">Program Requirements</h2>
+                                
+                                <div className="mb-6">
+                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Describe Your Program</label>
+                                    <textarea value={formData.programDetails} onChange={(e) => setFormData({ ...formData, programDetails: e.target.value })}
+                                        rows={8} placeholder="Tell us about your program flow, special requirements, technical needs, etc..."
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" />
+                                    <div className="text-xs text-gray-500 mt-2">Include any special requirements, accessibility needs, or technical specifications</div>
+                                </div>
+
+                                <div className="flex gap-4">
+                                    <button onClick={() => goToStep(2)} className="flex-1 bg-gray-100 text-gray-700 py-4 rounded-xl font-semibold hover:bg-gray-200">
+                                        ← Back
+                                    </button>
+                                    <button onClick={() => goToStep(4)} className="flex-1 bg-gradient-to-r from-teal-600 to-amber-600 text-white py-4 rounded-xl font-semibold hover:shadow-2xl">
+                                        Review & Submit →
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 4: Review & Submit */}
+                        {step === 4 && (
+                            <div className="bg-white rounded-2xl p-8 shadow-xl fade-in-up">
+                                <h2 className="text-3xl font-heading font-bold mb-6 gradient-text">Review Your Request</h2>
+
+                                <div className="space-y-6 mb-8">
+                                    <div className="p-6 bg-gray-50 rounded-xl">
+                                        <h3 className="font-bold mb-3">Event Details</h3>
+                                        <div className="grid grid-cols-2 gap-4 text-sm">
+                                            <div><span className="font-semibold">Type:</span> {formData.eventType}</div>
+                                            <div><span className="font-semibold">Date:</span> {formData.date} at {formData.time}</div>
+                                            <div><span className="font-semibold">Guests:</span> {formData.guests}</div>
+                                            <div><span className="font-semibold">Duration:</span> {formData.duration} hours</div>
+                                            <div className="col-span-2"><span className="font-semibold">Venue:</span> {formData.venue}</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-6 bg-gray-50 rounded-xl">
+                                        <h3 className="font-bold mb-3">Selected Artists</h3>
+                                        {formData.selectedArtists.length > 0 ? (
+                                            <div className="space-y-2">
+                                                {formData.selectedArtists.map(id => {
+                                                    const artist = artists.find(a => a.id === id);
+                                                    return artist && (
+                                                        <div key={id} className="flex items-center justify-between text-sm">
+                                                            <span>{artist.name} - {artist.category}</span>
+                                                            <span className="font-semibold text-teal-600">₹{artist.baseRate.toLocaleString()}</span>
+                                                        </div>
+                                                    );
+                                                })}
+                                                <div className="pt-2 border-t mt-2 flex justify-between font-bold">
+                                                    <span>Estimated Total:</span>
+                                                    <span className="text-teal-600">₹{totalEstimate.toLocaleString()}</span>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-sm text-gray-600">No artists selected - We'll recommend in the quote</div>
+                                        )}
+                                    </div>
+
+                                    {formData.programDetails && (
+                                        <div className="p-6 bg-gray-50 rounded-xl">
+                                            <h3 className="font-bold mb-3">Program Requirements</h3>
+                                            <p className="text-sm text-gray-700">{formData.programDetails}</p>
+                                        </div>
+                                    )}
+
+                                    <div className="p-6 bg-gray-50 rounded-xl">
+                                        <h3 className="font-bold mb-3">Contact Information</h3>
+                                        <div className="space-y-2 text-sm">
+                                            <div><span className="font-semibold">Name:</span> {formData.contactName}</div>
+                                            <div><span className="font-semibold">Email:</span> {formData.contactEmail}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl mb-6">
+                                    <div className="text-sm text-blue-800">
+                                        <strong>Next Steps:</strong> After submission, our team will review your request and prepare a detailed quote including artist fees, equipment costs, and technical riders. You'll receive it within 24 hours.
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-4">
+                                    <button onClick={() => goToStep(3)} className="flex-1 bg-gray-100 text-gray-700 py-4 rounded-xl font-semibold hover:bg-gray-200">
+                                        ← Back to Edit
+                                    </button>
+                                    <button onClick={handleSubmit}
+                                        className="flex-1 bg-gradient-to-r from-teal-600 to-amber-600 text-white py-4 rounded-xl font-semibold text-lg hover:shadow-2xl">
+                                        Submit Request 🎉
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function CustomerProfile({ user }) {
+            return (
+                <div className="container mx-auto px-6 py-12 max-w-4xl">
+                    <h1 className="text-4xl font-heading font-bold mb-8 gradient-text">My Profile</h1>
+
+                    <div className="bg-white rounded-2xl p-8 shadow-lg">
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                                <input type="text" value={user.name} readOnly
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                                <input type="email" value={user.email} readOnly
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">User ID</label>
+                                <input type="text" value={user.id} readOnly
+                                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ==================== ADMIN DASHBOARD (PROTECTED) ====================
+
+        function AdminDashboard({ onBack, artists, setArtists, quoteRequests, setQuoteRequests }) {
+            const { user, logout } = useAuth();
+            const [activeTab, setActiveTab] = useState('dashboard');
+
+            const switchTab = (tab) => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setActiveTab(tab);
+            };
+
+            const handleLogout = () => {
+                logout();
+                onBack();
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <header className="bg-white border-b border-gray-200">
+                        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+                            <h1 className="text-2xl font-heading font-bold gradient-text">Admin Dashboard</h1>
+                            <div className="flex items-center gap-6">
+                                <span className="text-sm text-gray-600">Admin: <span className="font-semibold">{user.name}</span></span>
+                                <button onClick={handleLogout} className="text-sm text-gray-600 hover:text-gray-900">Logout</button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="flex">
+                        <aside className="w-64 bg-white border-r border-gray-200 min-h-screen p-6">
+                            <nav className="space-y-2">
+                                <NavItem icon="📊" label="Dashboard" active={activeTab === 'dashboard'} onClick={() => switchTab('dashboard')} />
+                                <NavItem icon="📬" label="Quote Requests" badge={quoteRequests.filter(r => r.status === 'pending').length} active={activeTab === 'requests'} onClick={() => switchTab('requests')} />
+                                <NavItem icon="🎭" label="Artist Management" active={activeTab === 'artists'} onClick={() => switchTab('artists')} />
+                                <NavItem icon="📈" label="Analytics" active={activeTab === 'analytics'} onClick={() => switchTab('analytics')} />
+                            </nav>
+                        </aside>
+
+                        <main className="flex-1 p-8">
+                            {activeTab === 'dashboard' && <AdminDashboardHome quoteRequests={quoteRequests} artists={artists} onNavigate={switchTab} />}
+                            {activeTab === 'requests' && <AdminQuoteManagement requests={quoteRequests} setRequests={setQuoteRequests} />}
+                            {activeTab === 'artists' && <AdminArtistManagement artists={artists} setArtists={setArtists} />}
+                            {activeTab === 'analytics' && <AdminAnalytics quoteRequests={quoteRequests} artists={artists} />}
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        function NavItem({ icon, label, badge, active, onClick }) {
+            return (
+                <button onClick={onClick}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${active ? 'bg-teal-100 text-teal-900 font-semibold' : 'text-gray-700 hover:bg-gray-100'}`}>
+                    <span className="text-xl">{icon}</span>
+                    <span className="flex-1 text-left">{label}</span>
+                    {badge > 0 && <span className="px-2 py-1 bg-amber-500 text-white text-xs rounded-full font-bold">{badge}</span>}
+                </button>
+            );
+        }
+
+        function AdminDashboardHome({ quoteRequests, artists, onNavigate }) {
+            const pendingRequests = quoteRequests.filter(r => r.status === 'pending').length;
+            const activeArtists = artists.filter(a => a.status === 'active').length;
+
+            return (
+                <div>
+                    <h2 className="text-3xl font-heading font-bold mb-8 gradient-text">Dashboard Overview</h2>
+
+                    <div className="grid grid-cols-4 gap-6 mb-8">
+                        <button onClick={() => onNavigate('requests')} className="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition text-left">
+                            <div className="text-sm text-gray-600 mb-2">Pending Requests</div>
+                            <div className="text-4xl font-bold text-amber-600">{pendingRequests}</div>
+                            {pendingRequests > 0 && <div className="text-xs text-teal-600 mt-2 font-semibold">→ Click to view</div>}
+                        </button>
+                        <button onClick={() => onNavigate('artists')} className="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition text-left">
+                            <div className="text-sm text-gray-600 mb-2">Active Artists</div>
+                            <div className="text-4xl font-bold text-blue-600">{activeArtists}</div>
+                            <div className="text-xs text-teal-600 mt-2 font-semibold">→ Click to manage</div>
+                        </button>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Total Requests</div>
+                            <div className="text-4xl font-bold">{quoteRequests.length}</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Revenue (Demo)</div>
+                            <div className="text-4xl font-bold text-green-600">₹4.2L</div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white p-8 rounded-2xl shadow-lg">
+                        <h3 className="font-heading font-bold text-xl mb-6">Quick Actions</h3>
+                        <div className="grid grid-cols-3 gap-4">
+                            <button onClick={() => onNavigate('requests')} className="p-6 border-2 border-teal-500 rounded-xl hover:bg-teal-50 transition text-left">
+                                <div className="text-4xl mb-3">📬</div>
+                                <div className="font-semibold">View Requests</div>
+                                {pendingRequests > 0 && <div className="text-xs text-amber-600 mt-1">{pendingRequests} pending</div>}
+                            </button>
+                            <button onClick={() => onNavigate('artists')} className="p-6 border-2 border-blue-500 rounded-xl hover:bg-blue-50 transition text-left">
+                                <div className="text-4xl mb-3">🎭</div>
+                                <div className="font-semibold">Manage Artists</div>
+                                <div className="text-xs text-gray-600 mt-1">Add, edit, delete</div>
+                            </button>
+                            <button onClick={() => onNavigate('analytics')} className="p-6 border-2 border-purple-500 rounded-xl hover:bg-purple-50 transition text-left">
+                                <div className="text-4xl mb-3">📊</div>
+                                <div className="font-semibold">View Analytics</div>
+                                <div className="text-xs text-gray-600 mt-1">Performance data</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function AdminQuoteManagement({ requests, setRequests }) {
+            const [selectedRequest, setSelectedRequest] = useState(null);
+            const [showQuoteForm, setShowQuoteForm] = useState(false);
+            const [quoteData, setQuoteData] = useState({
+                artistFees: 0,
+                equipment: 15000,
+                transport: 5000,
+                other: 0,
+                technicalRiders: '',
+                notes: '',
+                adminNotes: ''
+            });
+
+            const prepareQuote = (request) => {
+                // Pre-fill artist fees if artists were selected
+                const artistTotal = request.selectedArtists?.length > 0 
+                    ? request.selectedArtists.reduce((sum, id) => {
+                        return sum + 20000;
+                    }, 0) * request.duration
+                    : 50000;
+
+                // If editing during negotiation, load existing quote
+                const existingQuote = request.quote || {};
+
+                setQuoteData({
+                    artistFees: existingQuote.artistFees || artistTotal,
+                    equipment: existingQuote.equipment || 15000,
+                    transport: existingQuote.transport || 5000,
+                    other: existingQuote.other || 0,
+                    technicalRiders: existingQuote.technicalRiders || `TECHNICAL REQUIREMENTS:
+
+Sound System:
+- 2x Wireless microphones (Shure SM58 or equivalent)
+- 4x Monitor speakers
+- Professional mixing console
+- PA system suitable for ${request.guests} guests
+
+Stage Setup:
+- Minimum stage size: 12ft x 10ft
+- Elevated platform (18-24 inches)
+- Stage lighting (2x spotlights, basic wash)
+
+Power Requirements:
+- 3x 15A power outlets
+- Backup power source recommended
+- Dedicated circuit for audio equipment
+
+Venue Requirements:
+- Green room with AC and refreshments
+- Secure equipment storage area
+- Loading access for equipment
+- Setup time: 2 hours before event start
+
+Additional:
+- Sound check required 1 hour before performance
+- Coordinator to be present throughout event
+- Parking arrangements for ${request.selectedArtists?.length || 1} artist(s)`,
+                    notes: existingQuote.notes || '',
+                    adminNotes: ''
+                });
+
+                setSelectedRequest(request);
+                setShowQuoteForm(true);
+            };
+
+            const calculateTotal = () => {
+                const subtotal = quoteData.artistFees + quoteData.equipment + quoteData.transport + quoteData.other;
+                const platformFee = subtotal * 0.10;
+                const gst = (subtotal + platformFee) * 0.18;
+                const total = subtotal + platformFee + gst;
+                return { subtotal, platformFee, gst, total };
+            };
+
+            const saveDraft = () => {
+                const totals = calculateTotal();
+                setRequests(requests.map(r => {
+                    if (r.id === selectedRequest.id) {
+                        return {
+                            ...r,
+                            status: 'draft',
+                            quote: { ...quoteData, ...totals },
+                            quoteVersion: (r.quoteVersion || 0) + 1,
+                            timeline: [...r.timeline, { 
+                                status: 'draft', 
+                                timestamp: new Date().toISOString(), 
+                                note: `Quote v${(r.quoteVersion || 0) + 1} saved as draft by admin`,
+                                actor: 'admin'
+                            }]
+                        };
+                    }
+                    return r;
+                }));
+                alert('✅ Quote saved as draft');
+                setShowQuoteForm(false);
+                setSelectedRequest(null);
+            };
+
+            const approveAndSend = () => {
+                if (!quoteData.artistFees || !quoteData.technicalRiders) {
+                    alert('⚠️ Please fill in artist fees and technical riders');
+                    return;
+                }
+
+                const totals = calculateTotal();
+                const version = (selectedRequest.quoteVersion || 0) + 1;
+
+                setRequests(requests.map(r => {
+                    if (r.id === selectedRequest.id) {
+                        const newTimeline = [...r.timeline];
+                        
+                        // Add admin response to customer's counter-offer if in negotiation
+                        if (r.status === 'negotiating' && quoteData.adminNotes) {
+                            newTimeline.push({
+                                status: 'admin_response',
+                                timestamp: new Date().toISOString(),
+                                note: quoteData.adminNotes,
+                                actor: 'admin'
+                            });
+                        }
+
+                        newTimeline.push({ 
+                            status: 'approved', 
+                            timestamp: new Date().toISOString(), 
+                            note: `Quote v${version} approved internally`,
+                            actor: 'admin'
+                        });
+
+                        newTimeline.push({ 
+                            status: 'sent', 
+                            timestamp: new Date().toISOString(), 
+                            note: `Quote v${version} sent to customer - Total: ₹${totals.total.toLocaleString()}`,
+                            actor: 'admin'
+                        });
+
+                        return {
+                            ...r,
+                            status: 'sent',
+                            quote: { 
+                                ...quoteData, 
+                                ...totals, 
+                                sentAt: new Date().toISOString(),
+                                version: version
+                            },
+                            quoteVersion: version,
+                            previousQuotes: [...(r.previousQuotes || []), r.quote].filter(Boolean),
+                            timeline: newTimeline
+                        };
+                    }
+                    return r;
+                }));
+                
+                const msg = selectedRequest.status === 'negotiating' 
+                    ? `✅ Revised quote v${version} sent to customer!`
+                    : `✅ Quote approved and sent to customer!`;
+                alert(msg);
+                setShowQuoteForm(false);
+                setSelectedRequest(null);
+            };
+
+            const totals = calculateTotal();
+
+            // Count requests by status
+            const pendingCount = requests.filter(r => r.status === 'pending').length;
+            const negotiatingCount = requests.filter(r => r.status === 'negotiating').length;
+
+            return (
+                <div>
+                    <div className="flex items-center justify-between mb-8">
+                        <h2 className="text-3xl font-heading font-bold gradient-text">Quote Request Management</h2>
+                        <div className="flex gap-4 text-sm">
+                            {pendingCount > 0 && (
+                                <div className="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full font-bold">
+                                    {pendingCount} Pending
+                                </div>
+                            )}
+                            {negotiatingCount > 0 && (
+                                <div className="px-4 py-2 bg-orange-100 text-orange-800 rounded-full font-bold">
+                                    {negotiatingCount} In Negotiation
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {showQuoteForm && selectedRequest ? (
+                        <div className="bg-white rounded-2xl p-8 shadow-xl mb-8">
+                            <div className="flex items-center justify-between mb-6">
+                                <div>
+                                    <h3 className="text-2xl font-bold">
+                                        {selectedRequest.status === 'negotiating' ? 'Revise Quote' : 'Prepare Quote'} - {selectedRequest.eventType}
+                                    </h3>
+                                    {selectedRequest.quoteVersion && (
+                                        <div className="text-sm text-gray-600 mt-1">Version {selectedRequest.quoteVersion + 1}</div>
+                                    )}
+                                </div>
+                                <button onClick={() => { setShowQuoteForm(false); setSelectedRequest(null); }} 
+                                    className="text-gray-400 hover:text-gray-600 text-3xl">×</button>
+                            </div>
+
+                            {/* Show customer's counter-offer if negotiating */}
+                            {selectedRequest.status === 'negotiating' && (
+                                <div className="mb-6 p-4 bg-orange-50 border-2 border-orange-200 rounded-xl">
+                                    <div className="font-semibold text-orange-800 mb-2">💬 Customer's Counter-Offer:</div>
+                                    <div className="text-sm text-orange-700 mb-3">
+                                        {selectedRequest.timeline.filter(t => t.actor === 'customer').slice(-1)[0]?.note}
+                                    </div>
+                                    <label className="block text-sm font-semibold mb-2">Your Response to Customer:</label>
+                                    <textarea 
+                                        value={quoteData.adminNotes}
+                                        onChange={(e) => setQuoteData({...quoteData, adminNotes: e.target.value})}
+                                        rows={3}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Explain the changes you've made based on their feedback..."
+                                    />
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-6 mb-6 p-4 bg-gray-50 rounded-xl">
+                                <div>
+                                    <h4 className="font-semibold mb-2">Customer Details</h4>
+                                    <div className="text-sm space-y-1">
+                                        <div><span className="font-semibold">Name:</span> {selectedRequest.contactName || 'Customer'}</div>
+                                        <div><span className="font-semibold">Email:</span> {selectedRequest.contactEmail || 'N/A'}</div>
+                                        <div><span className="font-semibold">Event:</span> {selectedRequest.eventType}</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2">Event Details</h4>
+                                    <div className="text-sm space-y-1">
+                                        <div><span className="font-semibold">Date:</span> {selectedRequest.date} at {selectedRequest.time}</div>
+                                        <div><span className="font-semibold">Venue:</span> {selectedRequest.venue}</div>
+                                        <div><span className="font-semibold">Guests:</span> {selectedRequest.guests} • Duration: {selectedRequest.duration}h</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-6">
+                                <h4 className="font-semibold text-lg">Quote Breakdown</h4>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-semibold mb-2">Artist Fees *</label>
+                                        <input type="number" value={quoteData.artistFees} 
+                                            onChange={(e) => setQuoteData({...quoteData, artistFees: parseInt(e.target.value) || 0})}
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" 
+                                            placeholder="₹50,000" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold mb-2">Equipment & Setup</label>
+                                        <input type="number" value={quoteData.equipment} 
+                                            onChange={(e) => setQuoteData({...quoteData, equipment: parseInt(e.target.value) || 0})}
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" 
+                                            placeholder="₹15,000" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold mb-2">Transport & Logistics</label>
+                                        <input type="number" value={quoteData.transport} 
+                                            onChange={(e) => setQuoteData({...quoteData, transport: parseInt(e.target.value) || 0})}
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" 
+                                            placeholder="₹5,000" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold mb-2">Other Costs</label>
+                                        <input type="number" value={quoteData.other} 
+                                            onChange={(e) => setQuoteData({...quoteData, other: parseInt(e.target.value) || 0})}
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none" 
+                                            placeholder="₹0" />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Technical Riders * (Detailed Requirements)</label>
+                                    <textarea value={quoteData.technicalRiders} 
+                                        onChange={(e) => setQuoteData({...quoteData, technicalRiders: e.target.value})}
+                                        rows={12}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none font-mono text-sm"
+                                        placeholder="Enter detailed technical requirements..." />
+                                    <button onClick={() => alert('🤖 AI Technical Rider Generator coming soon!')} 
+                                        className="mt-2 text-sm text-teal-600 hover:text-teal-700 font-semibold">
+                                        🤖 Generate with AI (Coming Soon)
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Internal Notes (Not visible to customer)</label>
+                                    <textarea value={quoteData.notes} 
+                                        onChange={(e) => setQuoteData({...quoteData, notes: e.target.value})}
+                                        rows={3}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Notes for internal team..." />
+                                </div>
+
+                                <div className="p-6 bg-gradient-to-r from-teal-50 to-amber-50 rounded-xl">
+                                    <h4 className="font-semibold mb-4">Quote Summary</h4>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between">
+                                            <span>Artist Fees:</span>
+                                            <span className="font-semibold">₹{quoteData.artistFees.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Equipment & Setup:</span>
+                                            <span className="font-semibold">₹{quoteData.equipment.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Transport:</span>
+                                            <span className="font-semibold">₹{quoteData.transport.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>Other Costs:</span>
+                                            <span className="font-semibold">₹{quoteData.other.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between border-t pt-2">
+                                            <span>Subtotal:</span>
+                                            <span className="font-semibold">₹{totals.subtotal.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between text-xs text-gray-600">
+                                            <span>Platform Fee (10%):</span>
+                                            <span>₹{totals.platformFee.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between text-xs text-gray-600">
+                                            <span>GST (18%):</span>
+                                            <span>₹{totals.gst.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between text-xl font-bold border-t-2 pt-3 mt-2">
+                                            <span>Total Amount:</span>
+                                            <span className="text-teal-600">₹{totals.total.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between text-xs text-teal-600 mt-2 pt-2 border-t">
+                                            <span>Advance Payment (10%):</span>
+                                            <span className="font-bold">₹{(totals.total * 0.10).toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-4">
+                                    <button onClick={saveDraft}
+                                        className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition">
+                                        💾 Save as Draft
+                                    </button>
+                                    <button onClick={approveAndSend}
+                                        className="flex-1 bg-gradient-to-r from-green-600 to-teal-600 text-white py-3 rounded-xl font-semibold hover:shadow-2xl transition">
+                                        {selectedRequest.status === 'negotiating' ? '✅ Send Revised Quote' : '✅ Approve & Send to Customer'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {requests.length === 0 ? (
+                                <div className="bg-white rounded-2xl p-16 shadow-lg text-center">
+                                    <div className="text-6xl mb-4">📬</div>
+                                    <h3 className="text-2xl font-bold mb-2">No Requests Yet</h3>
+                                    <p className="text-gray-600">Quote requests from customers will appear here</p>
+                                </div>
+                            ) : (
+                                requests.map(request => (
+                                    <div key={request.id} className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    <h3 className="text-xl font-bold">{request.eventType}</h3>
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold status-${request.status}`}>
+                                                        {request.status.toUpperCase()}
+                                                    </span>
+                                                    {request.quoteVersion && (
+                                                        <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs font-bold">
+                                                            v{request.quoteVersion}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-sm text-gray-600 mb-3">
+                                                    📅 {request.date} at {request.time} • 👥 {request.guests} guests • 📍 {request.venue}
+                                                </div>
+                                                <div className="text-sm">
+                                                    <span className="font-semibold">Customer:</span> {request.contactName || 'N/A'} • {request.contactEmail || 'N/A'}
+                                                </div>
+                                                
+                                                {/* Show negotiation message */}
+                                                {request.status === 'negotiating' && request.timeline && (
+                                                    <div className="mt-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                                                        <div className="text-xs font-bold text-orange-800 mb-1">💬 Customer Counter-Offer:</div>
+                                                        <div className="text-sm text-orange-700">
+                                                            {request.timeline.filter(t => t.actor === 'customer').slice(-1)[0]?.note}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {request.programDetails && (
+                                                    <div className="mt-3 p-3 bg-gray-50 rounded-lg text-sm">
+                                                        <div className="font-semibold mb-1">Program Details:</div>
+                                                        <div className="text-gray-700">{request.programDetails}</div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="ml-6">
+                                                {(request.status === 'pending' || request.status === 'negotiating') && (
+                                                    <button onClick={() => prepareQuote(request)}
+                                                        className={`px-6 py-3 rounded-lg font-semibold transition whitespace-nowrap ${
+                                                            request.status === 'negotiating' 
+                                                                ? 'bg-orange-600 text-white hover:bg-orange-700'
+                                                                : 'bg-teal-600 text-white hover:bg-teal-700'
+                                                        }`}>
+                                                        {request.status === 'negotiating' ? '💬 Revise Quote' : '📝 Prepare Quote'}
+                                                    </button>
+                                                )}
+                                                {request.status === 'draft' && (
+                                                    <button onClick={() => prepareQuote(request)}
+                                                        className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition whitespace-nowrap">
+                                                        ✏️ Edit Draft
+                                                    </button>
+                                                )}
+                                                {request.status === 'sent' && (
+                                                    <div className="text-right">
+                                                        <div className="text-2xl font-bold text-teal-600 mb-1">₹{request.quote?.total?.toLocaleString()}</div>
+                                                        <div className="text-xs text-gray-500">Quote sent</div>
+                                                    </div>
+                                                )}
+                                                {request.status === 'accepted' && (
+                                                    <div className="text-right">
+                                                        <div className="text-sm text-green-600 font-bold mb-1">✅ Accepted</div>
+                                                        <div className="text-xs text-gray-500">Awaiting payment</div>
+                                                    </div>
+                                                )}
+                                                {request.status === 'advance_paid' && request.contract && (
+                                                    <div className="text-right">
+                                                        <div className="text-sm text-emerald-600 font-bold mb-1">💰 Contract Active</div>
+                                                        <div className="text-xs text-gray-600 font-mono">{request.contract.id}</div>
+                                                        <div className="text-xs text-gray-500 mt-1">Advance: ₹{request.contract.advanceAmount.toLocaleString()}</div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        function AdminArtistManagement({ artists, setArtists }) {
+            const [showForm, setShowForm] = useState(false);
+            const [editingArtist, setEditingArtist] = useState(null);
+            const [formData, setFormData] = useState({
+                name: '', category: '', specialization: '', experience: 'EMERGING',
+                baseRate: '', imageUrl: '', bio: '', story: '', status: 'active'
+            });
+
+            const resetForm = () => {
+                setFormData({
+                    name: '', category: '', specialization: '', experience: 'EMERGING',
+                    baseRate: '', imageUrl: '', bio: '', story: '', status: 'active'
+                });
+                setEditingArtist(null);
+                setShowForm(false);
+            };
+
+            const handleAdd = () => {
+                setEditingArtist(null);
+                setFormData({
+                    name: '', category: '', specialization: '', experience: 'EMERGING',
+                    baseRate: '', imageUrl: '', bio: '', story: '', status: 'active'
+                });
+                setShowForm(true);
+            };
+
+            const handleEdit = (artist) => {
+                setEditingArtist(artist);
+                setFormData({
+                    name: artist.name,
+                    category: artist.category,
+                    specialization: artist.specialization.join(', '),
+                    experience: artist.experience,
+                    baseRate: artist.baseRate,
+                    imageUrl: artist.imageUrl,
+                    bio: artist.bio || '',
+                    story: artist.story || '',
+                    status: artist.status
+                });
+                setShowForm(true);
+            };
+
+            const handleSave = () => {
+                if (!formData.name || !formData.category || !formData.baseRate) {
+                    alert('⚠️ Please fill in all required fields');
+                    return;
+                }
+
+                const artistData = {
+                    ...formData,
+                    specialization: formData.specialization.split(',').map(s => s.trim()).filter(Boolean),
+                    baseRate: parseInt(formData.baseRate),
+                    rating: 4.5,
+                    reviewCount: 0,
+                    eventsPerformed: 0,
+                    availability: 'high',
+                    suitableFor: ['corporate', 'wedding', 'cultural']
+                };
+
+                if (editingArtist) {
+                    // Update existing artist
+                    setArtists(artists.map(a => a.id === editingArtist.id ? { ...a, ...artistData } : a));
+                    alert('✅ Artist updated successfully!');
+                } else {
+                    // Add new artist
+                    const newArtist = {
+                        id: `ART${Date.now()}`,
+                        ...artistData
+                    };
+                    setArtists([...artists, newArtist]);
+                    alert('✅ Artist added successfully!');
+                }
+
+                resetForm();
+            };
+
+            const handleDelete = (artist) => {
+                if (confirm(`Are you sure you want to delete ${artist.name}? This action cannot be undone.`)) {
+                    setArtists(artists.filter(a => a.id !== artist.id));
+                    alert('✅ Artist deleted successfully');
+                }
+            };
+
+            return (
+                <div>
+                    <div className="flex items-center justify-between mb-8">
+                        <h2 className="text-3xl font-heading font-bold gradient-text">Artist Management</h2>
+                        {!showForm && (
+                            <button onClick={handleAdd}
+                                className="bg-gradient-to-r from-teal-600 to-amber-600 text-white px-6 py-3 rounded-xl font-semibold hover:shadow-2xl transition">
+                                ➕ Add New Artist
+                            </button>
+                        )}
+                    </div>
+
+                    {showForm ? (
+                        <div className="bg-white rounded-2xl p-8 shadow-xl mb-8">
+                            <div className="flex items-center justify-between mb-6">
+                                <h3 className="text-2xl font-bold">{editingArtist ? 'Edit Artist' : 'Add New Artist'}</h3>
+                                <button onClick={resetForm} className="text-gray-400 hover:text-gray-600 text-3xl">×</button>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Artist Name *</label>
+                                    <input type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Ananya Chatterjee" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Category *</label>
+                                    <input type="text" value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Vocal Performance" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Specializations * (comma-separated)</label>
+                                    <input type="text" value={formData.specialization} onChange={(e) => setFormData({...formData, specialization: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Rabindra Sangeet, Nazrul Geeti" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Experience Level *</label>
+                                    <select value={formData.experience} onChange={(e) => setFormData({...formData, experience: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none">
+                                        <option value="EMERGING">Emerging Talent</option>
+                                        <option value="RISING">Rising Star</option>
+                                        <option value="ESTABLISHED">Established</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Base Rate (₹) *</label>
+                                    <input type="number" value={formData.baseRate} onChange={(e) => setFormData({...formData, baseRate: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="8000" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold mb-2">Status</label>
+                                    <select value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none">
+                                        <option value="active">Active</option>
+                                        <option value="inactive">Inactive</option>
+                                    </select>
+                                </div>
+
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-semibold mb-2">Image URL</label>
+                                    <input type="text" value={formData.imageUrl} onChange={(e) => setFormData({...formData, imageUrl: e.target.value})}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="https://images.unsplash.com/..." />
+                                </div>
+
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-semibold mb-2">Biography</label>
+                                    <textarea value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})}
+                                        rows={4}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="Artist's professional biography..." />
+                                </div>
+
+                                <div className="col-span-2">
+                                    <label className="block text-sm font-semibold mb-2">Discovery Story</label>
+                                    <textarea value={formData.story} onChange={(e) => setFormData({...formData, story: e.target.value})}
+                                        rows={2}
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                        placeholder="How we discovered this artist..." />
+                                </div>
+                            </div>
+
+                            <div className="flex gap-4 mt-8">
+                                <button onClick={resetForm}
+                                    className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-200 transition">
+                                    Cancel
+                                </button>
+                                <button onClick={handleSave}
+                                    className="flex-1 bg-gradient-to-r from-teal-600 to-amber-600 text-white py-3 rounded-xl font-semibold hover:shadow-2xl transition">
+                                    {editingArtist ? '💾 Update Artist' : '➕ Add Artist'}
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="w-full">
+                                    <thead className="bg-gray-50 border-b-2 border-gray-200">
+                                        <tr>
+                                            <th className="text-left py-4 px-6 font-semibold text-gray-700">Artist</th>
+                                            <th className="text-left py-4 px-6 font-semibold text-gray-700">Category</th>
+                                            <th className="text-left py-4 px-6 font-semibold text-gray-700">Experience</th>
+                                            <th className="text-left py-4 px-6 font-semibold text-gray-700">Rate</th>
+                                            <th className="text-left py-4 px-6 font-semibold text-gray-700">Status</th>
+                                            <th className="text-center py-4 px-6 font-semibold text-gray-700">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {artists.map((artist, index) => (
+                                            <tr key={artist.id} className={`border-b hover:bg-gray-50 transition ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
+                                                <td className="py-4 px-6">
+                                                    <div className="flex items-center gap-3">
+                                                        <img src={artist.imageUrl} className="w-12 h-12 rounded-full object-cover" alt={artist.name} />
+                                                        <div>
+                                                            <div className="font-semibold">{artist.name}</div>
+                                                            <div className="text-xs text-amber-500">★ {artist.rating}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="py-4 px-6 text-sm">{artist.category}</td>
+                                                <td className="py-4 px-6">
+                                                    <span className={`px-3 py-1 rounded-full text-white text-xs font-bold ${EXPERIENCE_LEVELS[artist.experience].badge}`}>
+                                                        {EXPERIENCE_LEVELS[artist.experience].icon} {EXPERIENCE_LEVELS[artist.experience].label}
+                                                    </span>
+                                                </td>
+                                                <td className="py-4 px-6 font-semibold text-teal-600">₹{artist.baseRate.toLocaleString()}</td>
+                                                <td className="py-4 px-6">
+                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${artist.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                                                        {artist.status.toUpperCase()}
+                                                    </span>
+                                                </td>
+                                                <td className="py-4 px-6">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <button onClick={() => handleEdit(artist)}
+                                                            className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-600 transition">
+                                                            ✏️ Edit
+                                                        </button>
+                                                        <button onClick={() => handleDelete(artist)}
+                                                            className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-600 transition">
+                                                            🗑️ Delete
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="p-6 bg-gray-50 border-t">
+                                <div className="text-sm text-gray-600">
+                                    Total Artists: <span className="font-semibold">{artists.length}</span> • 
+                                    Active: <span className="font-semibold text-green-600">{artists.filter(a => a.status === 'active').length}</span> • 
+                                    Inactive: <span className="font-semibold text-gray-600">{artists.filter(a => a.status === 'inactive').length}</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function AdminAnalytics({ quoteRequests, artists }) {
+            return (
+                <div>
+                    <h2 className="text-3xl font-heading font-bold mb-8 gradient-text">Analytics Dashboard</h2>
+                    <div className="grid grid-cols-3 gap-6">
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Total Requests</div>
+                            <div className="text-4xl font-bold">{quoteRequests.length}</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Active Artists</div>
+                            <div className="text-4xl font-bold">{artists.filter(a => a.status === 'active').length}</div>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-lg">
+                            <div className="text-sm text-gray-600 mb-2">Conversion Rate</div>
+                            <div className="text-4xl font-bold">67%</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
